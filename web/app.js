@@ -4,9 +4,6 @@ const content = document.querySelector('#content');
 const notice = document.querySelector('#notice');
 let mode = 'replay', tab = 'scanner', state, report, busy = false, edit = '';
 let swingJournal, swingJournalPage=0;
-let lnState, lnError='', lnReading, lnAction='';
-let lnReviewBusy=false, lnReviewError='';
-let lnReplay, lnReplayBusy=false, lnReplayError='';
 const opened = new Set();
 const catalogStates = new Map();
 const automaticallyOpened = new Set();
@@ -518,215 +515,6 @@ async function loadReport() {
   }
 }
 
-function lnTradeCards(trade) {
-  const mark=(time,price)=>time
-    ?`<strong>${stamp(time)}</strong><small>${money(price,'USD')}</small>`
-    :'<strong>–</strong>';
-  return `<div class="metrics ln-trade-cards">
-    <div class="tile"><span>Einstieg</span>${mark(trade?.opened,trade?.entry)}</div>
-    <div class="tile"><span>Ausstieg</span>${mark(trade?.closed,trade?.exit)}</div>
-  </div>`;
-}
-
-function lnPaperControls(model) {
-  const account=model?.account;
-  const position=account?.position;
-  const signal=model?.signal;
-  const wait=lnAction?'Paper-Änderung wird gespeichert …':
-    lnError?'Aktualisiere die Kurse, um fortzufahren.':
-    !model?'Warte auf die aktuellen LN-Markets-Kurse.':'';
-  const alreadyUsed=signal?.signal_at&&account?.trades.some(t=>t.signal.signal_at===signal.signal_at);
-  const entryBlock=wait||(position?'Es läuft bereits ein Paper-Trade.':
-    signal?.action!=='Einstieg prüfen'?signal?.reason:
-    alreadyUsed?'Für dieses Stundensignal wurde bereits ein Paper-Trade erfasst.':'');
-  const exitBlock=lnAction?wait:!position?'Es gibt noch keinen offenen Paper-Trade.':'';
-  const control=(action,title,block,next)=>`<div class="tile ln-paper-step">
-    <button class="primary" data-action="ln-${action}" ${block?'disabled':''} aria-describedby="ln-${action}-hint">${title}</button>
-    <p id="ln-${action}-hint">${esc(block||next)}</p></div>`;
-  return `<section class="panel ln-paper-controls" aria-labelledby="ln-paper-title">
-    <div class="row split"><h2 id="ln-paper-title">Paper-Konto · Spielgeld</h2>
-    <button data-action="ln-refresh">Daten aktualisieren</button></div>
-    ${lnError?`<p role="status">${esc(lnError)}</p>`:''}
-    <p><strong>${esc(signal?.action||'Marktdaten werden geladen …')}</strong>
-      · ${model?money(model.equity_eur):'100 €'} ${position?'BTC-Guthaben ohne offenen Gewinn oder Verlust':'virtuelles Guthaben'}</p>
-    <p>Du entscheidest über beide Klicks. Die App simuliert den Trade mit dem dann beobachteten Kurs und schreibt das Ergebnis ins Paper-Journal.</p>
-    <div class="metrics ln-trade-cards">
-      ${control('entry','Paper-Einstieg erfassen',entryBlock,'Das Signal ist bestätigt. Ein Klick eröffnet die virtuelle Position.')}
-      ${control('exit','Paper-Ausstieg erfassen',exitBlock,'Ein Klick schließt die virtuelle Position und berechnet das Ergebnis.')}
-    </div>
-    ${!position?`<p><strong>Sofort üben</strong> · Ohne Scanner-Signal. Stop 1 %, Ziel 2 %, maximal 48 Stunden.</p>
-    <div class="row">
-      <button data-action="ln-practice-long" ${wait?'disabled':''}>Übungs-Long öffnen</button>
-      <button data-action="ln-practice-short" ${wait?'disabled':''}>Übungs-Short öffnen</button>
-    </div>`:position.practice?'<p><strong>Manueller Übungstrade</strong></p>':''}
-    <small>${position?'Offener Paper-Trade':account?.trades.length?'Letzter abgeschlossener Paper-Trade':'Noch kein Paper-Trade'}</small>
-    ${lnTradeCards(position??account?.trades[0])}
-  </section>`;
-}
-
-function lnMarketsView() {
-  const title=heading('LN Markets · BTC/USD','Perpetual Futures · 100 € virtuelles Startkapital');
-  const controls=lnPaperControls(lnState);
-  if (!lnState) return title+controls+lnReplayView();
-  const {account, signal, quote, btc_eur, bars}=lnState;
-  const position=account.position;
-  const leverage=position?(position.leverage??1):lnState.leverage;
-  const marginBtc=position?.margin_btc;
-  const liquidation=position?.liquidation;
-  const marginShare=position?marginBtc/position.before_btc:null;
-  const value=(label,data)=>`<div class="tile"><small>${label}</small><strong>${data}</strong></div>`;
-  return title+controls+`<section class="panel"><h2>Signal und Kursmarken</h2>
-    <p>${esc(signal.reason)}</p>
-    ${signal.sign?`<div class="metrics">
-      ${value('Richtung',esc(signal.direction))}
-      ${value('Stundenschluss / Einstiegsschwelle',num(signal.close)+' / '+num(signal.trigger)+' USD')}
-      ${value('Stop / Ziel',num(signal.stop)+' / '+num(signal.target)+' USD')}
-      ${value('Maximale Haltedauer',position?stamp(position.deadline):signal.hold_hours+' Stunden')}
-      </div><p>${esc(signal.hold_reason)}</p>`:''}
-    <details data-open="ln-market-details" ${opened.has('ln-market-details')?'open':''}>
-    <summary>Kursdetails, Hebel und Kosten</summary><div class="metrics">
-      ${signal.short_mean!=null?value('Durchschnitt 12 / 48 Stunden',num(signal.short_mean)+' / '+num(signal.long_mean)+' USD'):''}
-      ${value(position?'Hebel auf die Position':'Hebel für einen neuen Paper-Trade',leverage+'×')}
-      ${value('Gebundene Margin',position?`${money(marginBtc*btc_eur.bid)} · ${num(marginBtc*100000000,0)} sats`:'–')}
-      ${position?value('Positionswert relativ zum Guthaben',`${num(marginShare*leverage,2)}×`):''}
-      ${position?value('Anteil als Margin',num(100*marginShare,0)+' %'):''}
-      ${liquidation?value('Modell-Liquidationsmarke',num(liquidation)+' USD'):''}
-      ${value(position?'Kontraktgröße':'Vorschau · Kontraktgröße für die Kursabfrage',money(quote.quantity,'USD'))}
-      ${value('Geld / Brief für diese Größe',num(quote.bid)+' / '+num(quote.ask)+' USD')}
-      ${value('Quote-Alter beim Abruf',num(quote.age_seconds,1)+' s')}
-      ${value('Nächstes Funding',num(100*quote.funding_rate,4)+' % · '+stamp(quote.funding_at))}
-      ${value('BTC/EUR Geld / Brief',num(btc_eur.bid)+' / '+num(btc_eur.ask)+' EUR')}
-    </div>
-    ${position?'<p><small>Die gebundene Margin wird zum aktuellen BTC/EUR-Geldkurs bewertet.</small></p>':
-      '<p><small>Margin wird erst beim erfassten Paper-Einstieg gebunden.</small></p>'}
-    <p><small>${position?'Offene Position · Kursprüfung':bars.length+' abgeschlossene Stundenkerzen'} · Kurs beobachtet ${stamp(quote.observed)} · BTC/EUR von Kraken</small></p>
-    <p><small>Ausführung und Währungsumrechnung werden simuliert. Stop und Ziel werden beim Abruf geprüft.</small></p>
-    <p><small>Modellgebühren · LN Markets ${num(lnState.fee_rate*100,2)} % pro Seite · BTC/EUR ${num(lnState.fx_fee_rate*100,2)} % je Umrechnung. Die Liquidationsmarke ist eine Näherung ohne Anpassung durch Gebühren und Funding. Zwischen Abrufen können Berührungen unbemerkt bleiben.</small></p>
-    </details>
-    </section>
-    ${signal.sign?lnReviewView(lnState.review):''}
-    ${lnReplayView()}
-    <section class="panel"><h2>Paper-Journal · LN Markets</h2>
-      ${account.trades.length?`<div class="scroll"><table><thead><tr><th>Richtung</th><th>Einstieg</th><th>Ausstieg</th><th>Netto in EUR</th><th>Funding</th></tr></thead>
-      <tbody>${account.trades.map(t=>`<tr><td>${esc(t.signal.direction)} · ${num(t.quantity,0)} USD${t.practice?'<small>Manueller Übungstrade</small>':''}</td><td>${num(t.entry)} USD · ${stamp(t.opened)}</td>
-      <td>${num(t.exit)} USD · ${stamp(t.closed)} · ${esc(t.reason)}</td><td>${money(t.net_eur)}</td>
-      <td>${num(t.funding.reduce((sum,row)=>sum+row.btc,0)*100000000,2)} sats</td></tr>
-      <tr><td colspan="5"><details><summary>Entscheidung, Gebühren und Wechselkurse</summary>
-      <p>${esc(t.signal.reason)} · Stop ${num(t.signal.stop)} USD · Ziel ${num(t.signal.target)} USD · Zeitlimit ${stamp(t.deadline)}</p>
-      <p>LN-Gebühren ${num(t.entry_fee*100000000,2)} / ${num(t.exit_fee*100000000,2)} sats · Perpetual netto ${num(t.net_btc*100000000,2)} sats.</p>
-      ${t.isolated_loss_adjustment_btc?`<p>Verlust im Modell auf die isolierte Margin begrenzt.</p>`:''}
-      <p>BTC/EUR Geld / Brief beim Einstieg ${num(t.fx.bid)} / ${num(t.fx.ask)} EUR · beim Ausstieg ${num(t.exit_fx.bid)} / ${num(t.exit_fx.ask)} EUR.</p>
-      ${t.review?.assessment?`<p>Gespeichertes Qwen-Urteil · ${esc(t.review.assessment)} · ${stamp(t.review.as_of)}</p>`:''}
-      </details></td></tr>`).join('')}</tbody></table></div>`:'<p>Noch kein geschlossener Paper-Trade.</p>'}
-    </section>`;
-}
-
-function lnReplayView() {
-  const amount=value=>value==null?'–':money(value);
-  const latest=lnReplay?.windows.findLast(row=>row.spread_bps===2&&row.trades.length);
-  return `<section class="panel"><div class="row split"><h2>Replay · zwei getrennte Zeitfenster</h2>
-    <button data-action="ln-replay" ${lnReplayBusy?'disabled':''}>${lnReplayBusy?'Replay läuft …':'Replay auswerten'}</button></div>
-    <h3>Letzter simulierter Trade · 2 bp Spread · Berliner Zeit</h3>
-    ${lnTradeCards(latest?.trades.at(-1))}
-    <p>Je Fenster 100 € Startkapital. Historische Stundenkerzen, BTC/EUR-Kurse und Funding-Abrechnungen. Geld und Brief werden aus Kerzenkursen mit 2 oder 10 Basispunkten Spread geschätzt.</p>
-    <p>Einstieg am nächsten Stundenbeginn, Stop und Ziel am Stundenschluss geprüft. Qwen und Nachrichten sind in diesem historischen Modell nicht enthalten.</p>
-    ${lnReplayError?`<p role="status">${esc(lnReplayError)}</p>`:''}
-    ${lnReplay?`<div class="scroll"><table><thead><tr><th>Fenster</th><th>Spread</th><th>Geschlossen</th>
-      <th>Netto im Modell</th><th>BTC-Halten im Modell</th><th>Datenlücken</th></tr></thead>
-      <tbody>${lnReplay.windows.map(row=>`<tr><td>${stamp(row.start)} – ${stamp(row.end)}</td><td>${row.spread_bps} bp</td>
-       <td>${row.trades.length}</td><td>${amount(row.net_eur)}</td><td>${amount(row.btc_hold_net_eur)}</td>
-       <td>${row.gaps.candles} Kerzen · ${row.gaps.fx} Wechselkurse · ${row.gaps.funding} Funding-Abrechnungen
-       ${row.open_issue?`<small>${esc(row.open_issue)}</small>`:''}</td></tr>
-       ${row.trades.length?`<tr><td colspan="6"><details
-         data-open="ln-replay|${esc(row.start)}|${row.spread_bps}" ${opened.has(`ln-replay|${row.start}|${row.spread_bps}`)?'open':''}>
-         <summary>Simulierte Einstiege und Ausstiege · Berliner Zeit</summary>
-         <table><thead><tr><th>Richtung</th><th>Einstieg · Uhrzeit und Kurs</th><th>Ausstieg · Uhrzeit und Kurs</th>
-         <th>Ausstiegsgrund</th><th>Perpetual netto</th></tr></thead><tbody>
-         ${row.trades.map(trade=>`<tr><td>${esc(trade.direction)}</td>
-           <td><strong>${stamp(trade.opened)}</strong> · ${money(trade.entry,'USD')}</td>
-           <td>${stamp(trade.closed)} · ${money(trade.exit,'USD')}</td>
-           <td>${esc(trade.reason)}</td><td>${num(trade.trade_btc*100000000,2)} sats</td></tr>`).join('')}
-         </tbody></table></details></td></tr>`:''}`).join('')}</tbody></table></div>`:''}
-  </section>`;
-}
-
-async function replayLnMarkets() {
-  if (lnReplayBusy) return;
-  lnReplayBusy=true;
-  lnReplayError='';
-  render();
-  try {
-    const report=await api('lnmarkets-replay');
-    const latest=report.windows.findLast(row=>row.trades.length&&row.spread_bps===2)??
-      report.windows.findLast(row=>row.trades.length);
-    if (latest&&(!lnReplay||!lnReplay.windows.some(row=>row.start===latest.start&&row.spread_bps===latest.spread_bps))) {
-      opened.add(`ln-replay|${latest.start}|${latest.spread_bps}`);
-    }
-    lnReplay=report;
-  }
-  catch(error) { lnReplayError=error.message; }
-  finally { lnReplayBusy=false; if (tab==='crypto') render(); }
-}
-
-function lnReviewView(review) {
-  const link=(title,url)=>typeof url==='string'&&url.startsWith('https://')
-    ?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(title)}</a>`:esc(title);
-  return `<section class="panel"><div class="row split"><h2>Qwen · Bitcoin und Makrotermine</h2>
-    <button data-action="ln-review" ${lnReviewBusy?'disabled':''}>${lnReviewBusy?'Qwen prüft …':'Mit Qwen prüfen'}</button></div>
-    ${lnReviewError||review?.error?`<p role="status">${esc(lnReviewError||review.error)}</p>`:''}
-    ${review?`<p>${esc(review.model||'Quellenabruf')} · ${stamp(review.as_of)}</p>
-      ${review.assessment?`<p><strong>${esc(review.assessment)}</strong></p><dl class="scan-decision">
-      ${[['supports','Dafür'],['risks','Dagegen'],['missing','Fehlt noch']].map(([key,title])=>
-        `<dt>${title}</dt><dd>${review[key].map(text=>link(text,review.sources?.[text])).join(' · ')||'–'}</dd>`).join('')}</dl>`:''}
-      ${Object.entries(review.context.sources).filter(([name,ok])=>!ok&&
-        !(name==='BLS-Kalender'&&review.context.bls_archive_checked)).map(([name])=>`<p>${esc(name)} · Live-Abruf fehlgeschlagen</p>`).join('')}
-      ${review.context.bls_archive_checked?`<p>US-Termine aus dem geprüften BLS-Kalenderstand vom ${esc(review.context.bls_archive_checked)}. Live-Abgleich derzeit nicht verfügbar.</p>`:''}
-      <details><summary>Geprüfte Nachrichten und Termine</summary>
-      <ul>${[...review.context.news,...review.context.events].map(row=>
-        `<li>${link(row.title,row.url)} · ${esc(row.source)} · ${row.published||row.scheduled_at?stamp(row.published||row.scheduled_at):esc(row.day)}</li>`).join('')||'<li>Keine Einträge im geprüften Zeitraum.</li>'}</ul></details>
-      ${review.context.upcoming?.length?`<p><strong>Nächster Termin nach dem Haltefenster</strong> · ${link(review.context.upcoming[0].title,review.context.upcoming[0].url)}
-        · ${review.context.upcoming[0].scheduled_at?stamp(review.context.upcoming[0].scheduled_at):esc(review.context.upcoming[0].day)}</p>`:''}`:''}</section>`;
-}
-
-async function reviewLnMarkets() {
-  if (lnReviewBusy||!lnState?.signal.sign) return;
-  lnReviewBusy=true;
-  lnReviewError='';
-  const setup=[lnState.signal.signal_at,lnState.signal.action,lnState.account.position?.opened??null];
-  render();
-  try {
-    const review=await api('lnmarkets-review',{setup});
-    const current=[lnState.signal.signal_at,lnState.signal.action,lnState.account.position?.opened??null];
-    if (JSON.stringify(current)===JSON.stringify(review.setup)) lnState.review=review;
-  } catch(error) { lnReviewError=error.message; }
-  finally { lnReviewBusy=false; if (tab==='crypto') render(); }
-}
-
-async function loadLnMarkets(action) {
-  if (lnAction) return;
-  if (action) {
-    const request={action,signal_at:lnState?.signal.signal_at,position_id:lnState?.account.position?.opened};
-    lnAction=action;
-    render();
-    try {
-      await lnReading;
-      lnState=await api('lnmarkets',request);
-      lnError='';
-    } catch(error) { lnError=error.message; }
-    finally { lnAction=''; }
-    if (tab==='crypto') render();
-    if (lnError) return;
-  }
-  if (lnReading) return lnReading;
-  lnReading=api('lnmarkets')
-    .then(data=>{lnState=data;lnError='';})
-    .catch(error=>{lnError=error.message;})
-    .finally(()=>{lnReading=undefined;if (tab==='crypto') render();});
-  return lnReading;
-}
-
-setInterval(()=>{if(tab==='crypto') loadLnMarkets();},15000);
-
 function render() {
   if (!state) return;
   document.querySelectorAll('[data-tab]').forEach(b => {
@@ -734,12 +522,12 @@ function render() {
     else b.removeAttribute('aria-current');
   });
   document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed',b.dataset.mode===mode));
-  document.querySelector('header .mode').hidden = ['scanner','guide','crypto'].includes(tab);
+  document.querySelector('header .mode').hidden = ['scanner','guide'].includes(tab);
   if (tab === 'scanner' || tab === 'guide') {
     mountScanner(content,api,state.products,tab === 'guide');
     return;
   }
-  content.innerHTML = ({opportunities,products:productsView,journal:journalView,evaluation:evaluationView,settings:settingsView,crypto:lnMarketsView})[tab]();
+  content.innerHTML = ({opportunities,products:productsView,journal:journalView,evaluation:evaluationView,settings:settingsView})[tab]();
   if (tab==='settings') {
     const instruments=document.createElement('div');
     content.append(instruments);
@@ -782,13 +570,8 @@ document.addEventListener('click', async event => {
     tab=next; message(''); render();
     if (next==='evaluation') await loadReport();
     if (next==='journal') await loadSwingJournal();
-    if (next==='crypto') await Promise.all([loadLnMarkets(),!lnReplay&&replayLnMarkets()]);
     return;
   }
-  if (action==='ln-refresh') return await loadLnMarkets();
-  if (action==='ln-review') return await reviewLnMarkets();
-  if (action==='ln-replay') return await replayLnMarkets();
-  if (['ln-entry','ln-exit','ln-practice-long','ln-practice-short'].includes(action)) return await loadLnMarkets(action.slice(3));
   if (busy && (nextMode || action)) return;
   if (action==='swing-journal') return await loadSwingJournal(Number(button.dataset.page));
   if (nextMode && nextMode!==mode) { mode=nextMode; message(''); await refresh(); return; }

@@ -38,31 +38,6 @@ def model_hash(path, size, mtime_ns):
 
 
 def evidence_for(plan):
-    if plan.get("frame")=="lnmarkets":
-        rows=[]
-        for item in plan["context"]["events"]:
-            rows.append(dict(text=f"Makrotermin: {item['title']} · {item['source']} · "
-                                  f"{item.get('scheduled_at') or item['day']}",url=item["url"]))
-        for item in plan["context"]["news"]:
-            rows.append(dict(text=f"Bitcoin-Meldung: {item['title']} · {item['source']} · {item['published']}",url=item["url"]))
-        for source,success in plan["context"]["sources"].items():
-            if not success:
-                rows.append(dict(text=f"{source}: Abruf fehlgeschlagen"))
-        if not plan["context"]["news"]:
-            rows.append(dict(text="Keine aktuellen Bitcoin-Schlagzeilen im verfügbaren Feed gefunden"))
-        signal,quote=plan["signal"],plan["quote"]
-        rows.extend(dict(text=text) for text in (
-            f"Kursregel: {signal['action']} · {signal['reason']}",
-            f"Stundenschluss {signal['close']} USD, Schwelle {signal['trigger']} USD, "
-            f"Stop {signal['stop']} USD, Ziel {signal['target']} USD",
-            f"Maximale Haltedauer {signal['hold_hours']} Stunden",
-            f"LN Markets: {quote['quantity']} USD Kontraktgröße; Geld {quote['bid']} USD, Brief {quote['ask']} USD",
-            f"Handelsgebühr pro Seite {100*plan['fee_rate']:.3f} %, "
-            f"nächstes Funding {100*quote['funding_rate']:.4f} % am {quote['funding_at']}. "
-            "Positives Funding kostet Long und vergütet Short. Weitere Funding-Sätze sind unbekannt.",
-        ))
-        return dict(symbol="BTC/USD",side=signal["direction"],scope="LN Markets BTC/USD Perpetual",
-                    evidence=[dict(row,id=i) for i,row in enumerate(rows,1)])
     if plan.get("frame")==5:
         checks=plan.get("checks",{})
         current=plan.get("current") or {}
@@ -231,8 +206,6 @@ def run_review(plan):
                     temperature=0,max_tokens=200,
                     messages=[dict(role="system",content=(
                         "Ordne ausschließlich die gelieferten Belege für die vorgegebene Handelsrichtung ein. "
-                        "Bei LN Markets BTC/USD Perpetual gewichte insbesondere Bitcoin-Meldungen, Makrotermine, "
-                        "Funding und Spread für die Long- oder Short-Idee. Benenne fehlende Quellen. "
                         "Bei Basiswert gilt die Einschätzung der Richtung. Bei Derivaten bewerte die konkrete ISIN "
                         "mit Kursregel, kurzem Halteplan, Terminen, Meldungen, Handelbarkeit und Produktkosten. "
                         "Bei laufender Paper-Position prüfe, ob neue Meldungen oder Termine die ursprüngliche These schwächen. "

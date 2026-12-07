@@ -37,11 +37,6 @@ main{max-width:1240px;margin:auto;padding:28px 22px 64px}h1,h2,h3,p{margin:0}h1{
 .swing-overview > p { margin-top:.65rem; }
 .swing-shortlist { display:grid; gap:.65rem; margin-top:.85rem; }
 .swing-shortlist .tile button { margin-top:.6rem; }
-.ln-trade-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.ln-trade-cards strong { margin-top:.2rem; font-size:clamp(1rem,3vw,1.35rem); }
-.ln-paper-step button { width:100%; min-height:2.75rem; }
-.ln-paper-step button:disabled { background:var(--line); color:var(--muted); cursor:not-allowed; opacity:1; }
-.ln-paper-step p { margin-top:.45rem; color:var(--muted); }
 .swing-live-alerts { position:sticky; top:.5rem; z-index:2; display:grid; gap:.35rem; }
 .swing-live-alert { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.4rem 1rem; padding:.45rem .7rem; border:1px solid currentColor; border-radius:.6rem; }
 .swing-live-alert.good { color:var(--mint); background:#23352b; }

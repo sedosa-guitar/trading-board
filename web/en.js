@@ -75,44 +75,6 @@ Keine belegten Kurse der Vor- oder Nachbörse verfügbar.|No verified extended-h
 Reguläre Einstiegsprüfung ab US-Börsenstart mit abgeschlossenem 5-Minuten-Schluss.|Standard entry checks start at the US open and require a completed five-minute candle.
 Anbieterlimit für Vor- und Nachbörse|Provider rate limit for extended hours
 Vor- und Nachbörse vom Anbieter nicht verfügbar|Extended hours unavailable from the provider
-Paper-Konto · Spielgeld|Paper account · virtual funds
-Sofort üben|Practice now
-Ohne Scanner-Signal. Stop 1 %, Ziel 2 %, maximal 48 Stunden.|No scanner signal required. Stop 1%, target 2%, 48 hours maximum.
-Übungs-Long öffnen|Open practice long
-Übungs-Short öffnen|Open practice short
-Manueller Übungstrade|Manual practice trade
-Paper-Änderung wird gespeichert …|Saving the paper trade …
-Aktualisiere die Kurse, um fortzufahren.|Refresh the quotes to continue.
-Warte auf die aktuellen LN-Markets-Kurse.|Waiting for current LN Markets quotes.
-Es läuft bereits ein Paper-Trade.|A paper trade is already open.
-Für dieses Stundensignal wurde bereits ein Paper-Trade erfasst.|A paper trade already used this hourly signal.
-Es gibt noch keinen offenen Paper-Trade.|There is no open paper trade yet.
-Marktdaten werden geladen …|Loading market data …
-BTC-Guthaben ohne offenen Gewinn oder Verlust|BTC balance excluding unrealized profit or loss
-Du entscheidest über beide Klicks. Die App simuliert den Trade mit dem dann beobachteten Kurs und schreibt das Ergebnis ins Paper-Journal.|You choose when to click. The app simulates the trade at the observed quote and records the result in the paper journal.
-Das Signal ist bestätigt. Ein Klick eröffnet die virtuelle Position.|The signal is confirmed. Click to open the virtual position.
-Ein Klick schließt die virtuelle Position und berechnet das Ergebnis.|Click to close the virtual position and calculate the result.
-Offener Paper-Trade|Open paper trade
-Letzter abgeschlossener Paper-Trade|Last closed paper trade
-Noch kein Paper-Trade|No paper trades yet
-Signal und Kursmarken|Signal and price levels
-Kursdetails, Hebel und Kosten|Quote details, leverage and costs
-Paper-Konto · Einstiegs- und Ausstiegszeit|Paper account · entry and exit times
-Letzter simulierter Trade · 2 bp Spread · Berliner Zeit|Latest simulated trade · 2 bp spread · Berlin time
-Simulierte Einstiege und Ausstiege · Berliner Zeit|Simulated entries and exits · Berlin time
-Einstieg · Uhrzeit und Kurs|Entry · time and price
-Ausstieg · Uhrzeit und Kurs|Exit · time and price
-Ausstiegsgrund|Exit reason
-Perpetual netto|Net perpetual P&L
-Hebel auf die Position|Position leverage
-Hebel für einen neuen Paper-Trade|Leverage for a new paper trade
-Vorschau · Kontraktgröße für die Kursabfrage|Preview · contract size used to request the quote
-Die gebundene Margin wird zum aktuellen BTC/EUR-Geldkurs bewertet.|Reserved margin is valued at the current BTC/EUR bid.
-Margin wird erst beim erfassten Paper-Einstieg gebunden.|Margin is reserved when a paper entry is recorded.
-Gebundene Margin|Reserved margin
-Voraussichtliche Margin|Estimated margin
-Positionswert relativ zum Guthaben|Position value relative to balance
-Der Hebel ist im Paper-Modell fest auf 1× eingestellt. Rund die Hälfte des Guthabens bleibt als Reserve. Die Margin wird zum aktuellen BTC/EUR-Geldkurs in Euro angezeigt.|Paper leverage is fixed at 1×. About half the balance stays in reserve. The margin is displayed in EUR at the current BTC/EUR bid.
 US-Termine aus dem geprüften BLS-Kalenderstand vom|US events from the verified BLS calendar dated
 Live-Abgleich derzeit nicht verfügbar.|Live updates are currently unavailable.
 Derivate bei Trade Republic|Derivatives on Trade Republic

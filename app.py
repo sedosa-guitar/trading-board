@@ -18,8 +18,6 @@ from crypto_funding_gap import scan_funding_gap
 from crypto_gap import GapMonitor
 from crypto_paper import CryptoPaper
 from crypto_stream import scan_stream
-from ln_replay import replay as lnmarkets_replay
-from lnmarkets import LnPaper
 from scan_service import ScanStore
 
 WEB = Path(__file__).resolve().parent / "web"
@@ -82,17 +80,6 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(self.server.scanner.swing_report())
             if url.path == "/api/crypto-paper":
                 return self.json(self.server.crypto_paper.state())
-            if url.path == "/api/lnmarkets":
-                try:
-                    return self.json(self.server.ln_paper.view())
-                except (OSError, ValueError, TypeError, KeyError, IndexError) as error:
-                    message = str(error) if type(error) is ValueError else "LN-Markets- oder BTC/EUR-Daten fehlen."
-                    return self.json({"error":message},503)
-            if url.path == "/api/lnmarkets-replay":
-                try:
-                    return self.json(lnmarkets_replay())
-                except (OSError, ValueError, TypeError, KeyError, IndexError):
-                    return self.json({"error":"Historische LN-Markets- oder BTC/EUR-Daten fehlen."},503)
             if url.path == "/api/crypto-gap":
                 return self.json(self.server.crypto_gap.state())
             if url.path == "/api/crypto-carry":
@@ -136,16 +123,6 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(payload, dict):
                 raise ValueError("JSON-Objekt erwartet.")
             action = self.path.removeprefix("/api/")
-            if action == "lnmarkets":
-                try:
-                    return self.json(self.server.ln_paper.change(payload))
-                except OSError:
-                    return self.json({"error":"LN-Markets- oder Wechselkursdaten fehlen."},503)
-            if action == "lnmarkets-review":
-                try:
-                    return self.json(self.server.ln_paper.review(payload))
-                except OSError:
-                    return self.json({"error":"LN-Markets-Daten für die Prüfung fehlen."},503)
             if action == "crypto-gap-stream":
                 return self.json(scan_stream())
             if action == "crypto-gap":
@@ -186,7 +163,6 @@ def make_server(board, port, mobile_host="", cert="", key="", password=""):
     server.board = board
     server.scanner = ScanStore(board)
     server.crypto_paper = CryptoPaper(board)
-    server.ln_paper = LnPaper(board)
     server.crypto_gap = GapMonitor(board)
     server.scheme = "https" if tls else "http"
     address = mobile_host or "127.0.0.1"
