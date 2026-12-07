@@ -2,7 +2,9 @@
 
 **Deutsch** · [English](README.en.md)
 
-Lokale Webanwendung mit Python-Standardbibliothek, SQLite und einer deutschsprachigen Browseroberfläche. Der Stack braucht weder Paketinstallation noch Build. Orders bleiben in der TR-App.
+Market Scanner ist ein lokales Analyse- und Übungsboard für Swing-Trades über mehrere Handelstage. Es scannt US-Aktien und zeigt dir, welche Aufwärts- oder Abwärtsideen du beobachten kannst, warum sie auf der Liste stehen und welcher Kurs einen möglichen Einstieg bestätigt. Die Karten zeigen auch Stop, Ziel und geplante Haltedauer. Mit historischen Beispielen und dem Paper-Konto kannst du Abläufe nachvollziehen und üben.
+
+**Trade Republic ist optional.** Für den Scanner, den historischen Durchlauf und das Paper-Trading brauchst du weder ein Trade-Republic-Konto noch einen anderen Broker-Zugang. Wenn du eine Idee mit einem Derivat umsetzen möchtest, kann dir die Produktsuche passende Optionsscheine mit ISIN und Emittentenlink anzeigen. Ob das Produkt bei deinem Broker verfügbar ist, prüfst du dort. Echte Orders gibst du selbst bei deinem Broker auf.
 
 ## Schnellstart
 

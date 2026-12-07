@@ -2,7 +2,9 @@
 
 [Deutsch](README.md) · **English**
 
-Market Scanner is a local web app for reviewing US stock swing setups and finding related derivatives. It shows what to watch, what confirms an entry and where the stop, target and maximum holding period are. Trades are placed separately in Trade Republic. The LN Markets paper account uses virtual funds.
+Market Scanner is a local analysis and practice tool for swing trades over several trading days. It scans US stocks and shows bullish and bearish setups to watch, why they made the list and what price level would confirm a possible entry. Setup cards also show the stop, target and planned holding period. You can use historical examples and the paper account to review and practice the workflow.
+
+**Trade Republic is optional.** The scanner, historical replay and paper trading work without a Trade Republic account or any other broker login. If you want to explore a setup using a derivative, the product lookup can show related warrants with their ISINs and issuer links. Check availability with your own broker and place any real orders there yourself.
 
 ## Quick start
 
@@ -56,7 +58,7 @@ If port 8000 is in use, set `TRADING_BOARD_PORT=8001` in `.env` and open [http:/
 ## Using the app
 
 - **Swing.** The scanner compares daily price action across 44 US stocks from several sectors and uses QQQ as a benchmark. A watch card shows CALL or PUT direction, an entry level, the latest observed price and a planned holding period. The entry check uses a fresh five-minute close. Calendar events and company news appear alongside the setup as context.
-- **Derivatives.** The product lookup can show warrant ISINs and issuer links on the setup card. Check the ISIN, tradability and executable bid and ask in Trade Republic. If the lookup yields no candidate, the card shows which type of warrant to look for.
+- **Derivatives.** The product lookup can show warrant ISINs and issuer links on the setup card. Check the ISIN, tradability and executable bid and ask with your broker. If the lookup yields no candidate, the card shows which type of warrant to look for.
 - **Replay and journal.** Historical Replay lets you step through stored sessions. The journal stores observations and simulated trades. An underlying stock move and a hypothetical warrant result are different measurements.
 - **LN Markets.** The BTC/USD paper account starts with €100 in virtual funds. You record paper entries and exits in the app. It uses public quotes and funding data for the simulation and requires no LN Markets credentials.
 
