@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121a17">
+<title>Market Scanner · Derivate</title>
+<link rel="icon" type="image/png" sizes="192x192" href="/tradingboard-icon.png">
+<link rel="apple-touch-icon" href="/tradingboard-icon.png">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img class="logo" src="/tradingboard-icon.png" width="34" height="34" alt=""><span>Market <span class="mint">Scanner</span></span></div>
+  <nav aria-label="Hauptnavigation">
+    <button data-tab="scanner" aria-current="page">Marktscanner</button>
+    <button data-tab="crypto">LN Markets</button>
+    <button data-tab="products">Watchlist & Produkte</button>
+    <button data-tab="journal">Journal</button>
+    <button data-tab="evaluation">Replay-Auswertung</button>
+    <button data-tab="guide">Anleitung</button>
+    <button class="settings-icon" data-tab="settings" aria-label="Einstellungen" title="Einstellungen"><span aria-hidden="true">⚙</span></button>
+  </nav>
+  <label class="language-switch">
+    <span>Sprache</span>
+    <select id="language" aria-label="Sprache"><option value="de">Deutsch</option><option value="en">English</option></select>
+  </label>
+  <div class="mode" aria-label="Datenmodus">
+    <button data-mode="replay" aria-pressed="true">Replay</button>
+    <button data-mode="live" aria-pressed="false">Marktfeed</button>
+  </div>
+</header>
+<main>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <div id="content" aria-busy="true"><p>Board wird geladen …</p></div>
+</main>
+</body>
+</html>

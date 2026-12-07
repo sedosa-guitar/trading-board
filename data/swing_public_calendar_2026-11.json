@@ -1,0 +1,99 @@
+[
+  {
+    "symbol": "NVDA",
+    "day": "2026-11-17",
+    "title": "NVIDIA Quartalszahlen",
+    "kind": "Earnings",
+    "source": "NVIDIA Investor Relations",
+    "url": "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Sets-Conference-Call-for-Third-Quarter-Financial-Results/",
+    "publication_date": "2026-10-28",
+    "public_by": "2026-10-29T04:00:00+00:00"
+  },
+  {
+    "symbol": "*",
+    "day": "2026-11-10",
+    "title": "US-Verbraucherpreisindex",
+    "kind": "Makro",
+    "source": "Bureau of Labor Statistics",
+    "url": "https://www.bls.gov/schedule/2026/11_sched.htm",
+    "publication_date": "2026-11-03",
+    "public_by": "2026-11-04T05:00:00+00:00"
+  },
+  {
+    "symbol": "*",
+    "day": "2026-11-13",
+    "title": "US-Erzeugerpreisindex",
+    "kind": "Makro",
+    "source": "Bureau of Labor Statistics",
+    "url": "https://www.bls.gov/schedule/2026/11_sched.htm",
+    "publication_date": "2026-11-03",
+    "public_by": "2026-11-04T05:00:00+00:00"
+  },
+  {
+    "symbol": "*",
+    "day": "2026-12-04",
+    "title": "US-Arbeitsmarktbericht",
+    "kind": "Makro",
+    "source": "Bureau of Labor Statistics",
+    "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+    "scheduled_at": "2026-12-04T08:30:00-05:00",
+    "publication_date": "2026-11-09",
+    "public_by": "2026-11-10T05:00:00+00:00"
+  },
+  {
+    "symbol": "*",
+    "day": "2026-12-10",
+    "title": "US-Verbraucherpreisindex",
+    "kind": "Makro",
+    "source": "Bureau of Labor Statistics",
+    "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+    "scheduled_at": "2026-12-10T08:30:00-05:00",
+    "publication_date": "2026-11-09",
+    "public_by": "2026-12-01T21:39:00+01:00"
+  },
+  {
+    "symbol": "*",
+    "day": "2026-12-15",
+    "title": "US-Erzeugerpreisindex",
+    "kind": "Makro",
+    "source": "Bureau of Labor Statistics",
+    "url": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+    "scheduled_at": "2026-12-15T08:30:00-05:00",
+    "publication_date": "2026-11-09",
+    "public_by": "2026-12-01T21:39:00+01:00"
+  },
+  {
+    "symbol": "*",
+    "day": "2026-11-18",
+    "title": "Protokoll der Fed-Sitzung vom Oktober",
+    "kind": "Makro",
+    "source": "Federal Reserve",
+    "url": "https://www.federalreserve.gov/monetarypolicy/fomcpresconf20261028.htm",
+    "publication_date": "2026-10-28",
+    "public_by": "2026-10-29T04:00:00+00:00"
+  },
+  {
+    "symbol": "NVDA",
+    "day": "2026-11-17",
+    "title": "NVIDIA veröffentlicht Quartalszahlen",
+    "kind": "Nachricht",
+    "company": "NVIDIA",
+    "event": "Quartalsbericht für Q3 FY2027",
+    "important": true,
+    "contribution": "NVIDIA meldete steigenden Umsatz gegenüber dem Vorjahr und veröffentlichte den eigenen Ausblick. Der Archivbeleg enthält keine hier geprüfte Markterwartung.",
+    "source": "NVIDIA Investor Relations",
+    "url": "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/",
+    "publication_date": "2026-11-17",
+    "public_by": "2026-11-18T05:00:00+00:00"
+  },
+  {
+    "symbol": "AVGO",
+    "day": "2026-12-09",
+    "title": "Broadcom Quartalszahlen",
+    "kind": "Earnings",
+    "source": "Broadcom Investor Relations",
+    "url": "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announce-fourth-quarter-and-fiscal-year-2026",
+    "publication_date": "2026-11-09",
+    "public_by": "2026-11-10T08:00:00+00:00"
+  }
+]

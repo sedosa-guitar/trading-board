@@ -1,0 +1,9 @@
+{
+  "source": "https://www.bls.gov/schedule/2026/12_sched_list.htm",
+  "checked": "2026-12-02",
+  "events": [
+    {"title": "US-Arbeitsmarktbericht", "scheduled_at": "2026-12-04T08:30:00-05:00"},
+    {"title": "US-Verbraucherpreisindex", "scheduled_at": "2026-12-10T08:30:00-05:00"},
+    {"title": "US-Erzeugerpreisindex", "scheduled_at": "2026-12-15T08:30:00-05:00"}
+  ]
+}
