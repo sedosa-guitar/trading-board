@@ -1,5 +1,7 @@
 # Market Scanner
 
+**Deutsch** · [English](README.en.md)
+
 Lokale Webanwendung mit Python-Standardbibliothek, SQLite und einer deutschsprachigen Browseroberfläche. Der Stack braucht weder Paketinstallation noch Build. Orders bleiben in der TR-App.
 
 ## Schnellstart
